@@ -1,12 +1,12 @@
-//This file is a reverse engineered "DxLib.h" to the extent that
-//Syobon Action uses it. Minor functions are just replaced with SDL
-//counterparts.
-#include <SDL/SDL.h>
-#include <SDL/SDL_rotozoom.h>
-#include <SDL/SDL_gfxPrimitives.h>
-#include <SDL/SDL_image.h>
-#include <SDL/SDL_mixer.h>
-#include <SDL/SDL_ttf.h>
+#ifndef DXLIB_H
+#define DXLIB_H
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL2_rotozoom.h>
+#include <SDL2/SDL2_gfxPrimitives.h>
+#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_mixer.h>
+#include <SDL2/SDL_ttf.h>
 #include <time.h>
 #include <stdio.h>
 #include <math.h>
@@ -18,10 +18,12 @@
 #define FALSE 0
 #define byte unsigned char
 
-#define ScreenFlip() SDL_Flip(screen)
+// timing (milliseconds)
 #define GetNowCount() SDL_GetTicks()
 
-//UNIMPLEMENTED - macro substitution
+// present the software framebuffer to the screen
+void ScreenFlip();
+
 #define SetFontThickness(f);
 #define StopSoundMem(s);
 #define ChangeVolumeSoundMem(s, v);
@@ -73,12 +75,18 @@ void DrawFormatString(int a, int b, Uint32 color, const char *str, ...);
 #define KEY_INPUT_9 SDLK_9
 #define KEY_INPUT_0 SDLK_0
 
+// legacy joystick handle (for compatibility...)
 extern SDL_Joystick* joystick;
+
+extern SDL_GameController* controller;
 
 void UpdateKeys();
 byte ProcessMessage();
 byte CheckHitKey(int key);
 byte WaitKey();
+
+// held state of the controller jump button
+byte JoyJump();
 
 #define GetColor(r, g, b) SDL_MapRGB(screen->format, r, g, b)
 
@@ -98,3 +106,16 @@ SDL_Surface *DerivationGraph(int srcx, int srcy, int width, int height,
 
 //Noticably different than the original
 SDL_Surface *LoadGraph(const char *filename);
+
+// software surface drawing primitives (SDL2_gfx is renderer based, so these are implemented by hand)
+void DxSetPixel(SDL_Surface *s, int x, int y, Uint32 c);
+void DxDrawLine(SDL_Surface *s, int x0, int y0, int x1, int y1, Uint32 c);
+void DxDrawRect(SDL_Surface *s, int x, int y, int w, int h, Uint32 c);
+void DxFillRect(SDL_Surface *s, int x, int y, int w, int h, Uint32 c);
+void DxDrawEllipse(SDL_Surface *s, int cx, int cy, int rx, int ry, Uint32 c);
+void DxFillEllipse(SDL_Surface *s, int cx, int cy, int rx, int ry, Uint32 c);
+
+// release the SDL2 window/renderer/texture/screen (called from deinit()).
+void DxLib_ShutdownVideo();
+
+#endif //DXLIB_H

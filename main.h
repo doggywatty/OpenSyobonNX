@@ -5,6 +5,7 @@ using namespace std;
 
 void loadg();
 void parseArgs(int argc, char* argv[]);
+void deinit();
 
 //String 使用
 

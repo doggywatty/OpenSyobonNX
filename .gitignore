@@ -1,0 +1,13 @@
+build/
+*.o
+*.d
+*.map
+*.lst
+*.nro
+*.nacp
+*.nso
+*.npdm
+*.pfs0
+*.kip
+*.elf
+/romfs

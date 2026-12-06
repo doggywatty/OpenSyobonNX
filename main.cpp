@@ -26,7 +26,8 @@ int main(int argc, char *argv[])
     }
 
 //ＤＸライブラリ使用の終了処理
-    end();
+    deinit();
+    return 0;
 }
 
 //メイン描画
@@ -1123,6 +1124,7 @@ void rpaint()
 	}
 
 	setcolor(0, 0, 0);
+	str("port made by maddie_dgm", 6, 6);
 	str("Enterキーを押せ!!", 240 - 8 * 20 / 2, 250);
 
     }
@@ -1247,20 +1249,22 @@ void Mainprogram()
 	    }
 	}
 
-	if (mkeytm <= 0) {
-	    if (CheckHitKey(KEY_INPUT_Z) == 1 || CheckHitKey(KEY_INPUT_UP) == 1
-		|| SDL_JoystickGetButton(joystick, JOYSTICK_JUMP)) {
-		if (actaon[1] == 10) {
-		    actaon[1] = 1;
-		    xx[0] = 1;
-		}
-		actaon[2] = 1;
+	if (mkeytm <= 0)
+	{
+	    if (CheckHitKey(KEY_INPUT_Z) == 1 || CheckHitKey(KEY_INPUT_UP) == 1 || JoyJump())
+		{
+			if (actaon[1] == 10)
+			{
+				actaon[1] = 1;
+				xx[0] = 1;
+			}
+			actaon[2] = 1;
 	    }
 	}
 
 	if (CheckHitKey(KEY_INPUT_Z) == 1
 	    || CheckHitKey(KEY_INPUT_UP) == 1
-	    || SDL_JoystickGetButton(joystick, JOYSTICK_JUMP)) {
+	    || JoyJump()) {
 	    if (mjumptm == 8 && md >= -900) {
 		md = -1300;
 //ダッシュ中
@@ -4703,10 +4707,14 @@ int rand(int Rand)
 //終了
 void deinit()
 {
-    setc0();
-    FillScreen();
-    DrawString(200, 200, "EXITING...", GetColor(255, 255, 255));
-    SDL_Flip(screen);
+    // note to myself
+	// do NOT render here, this runs during process teardown, when the GL context may already be gone
+	// calling SDL_UpdateTexture here crashes too fuh
+
+    static bool done = false;
+    if (done)
+		return;
+    done = true;
 
 //SURFACES
     for (t = 0; t < 51; t++)
@@ -4725,12 +4733,13 @@ void deinit()
 
 //Font
     for (int i = 0; i < FONT_MAX; i++)
-	TTF_CloseFont(font[i]);
+	if (font[i])
+	    TTF_CloseFont(font[i]);
 
-//Joystick
-    SDL_JoystickClose(joystick);
+// controller and video are torn down by DxLib_ShutdownVideo()
 
 //Close libraries
+    DxLib_ShutdownVideo();
     IMG_Quit();
     TTF_Quit();
     Mix_Quit();
@@ -4743,7 +4752,7 @@ void deinit()
 void setcolor(int red, int green, int blue)
 {
     color = GetColor(red, green, blue);
-    gfxcolor = red << 8 * 3 | green << 8 * 2 | blue << 8 | 0xFF;
+    gfxcolor = color;
 }
 
 //色かえ(黒)(白)
@@ -4760,37 +4769,37 @@ void setc1()
 //点
 void drawpixel(int a, int b)
 {
-    pixelColor(screen, a, b, gfxcolor);
+    DxSetPixel(screen, a, b, gfxcolor);
 }
 
 //線
 void drawline(int a, int b, int c, int d)
 {
-    lineColor(screen, a, b, c, d, gfxcolor);
+    DxDrawLine(screen, a, b, c, d, gfxcolor);
 }
 
 //四角形(塗り無し)
 void drawrect(int a, int b, int c, int d)
 {
-    rectangleColor(screen, a, b, a + c - 1, b + d - 1, gfxcolor);
+    DxDrawRect(screen, a, b, c, d, gfxcolor);
 }
 
 //四角形(塗り有り)
 void fillrect(int a, int b, int c, int d)
 {
-    boxColor(screen, a, b, a + c - 1, b + d - 1, gfxcolor);
+    DxFillRect(screen, a, b, c, d, gfxcolor);
 }
 
 //円(塗り無し)
 void drawarc(int a, int b, int c, int d)
 {
-    ellipseColor(screen, a, b, c, d, gfxcolor);
+    DxDrawEllipse(screen, a, b, c, d, gfxcolor);
 }
 
 //円(塗り有り)
 void fillarc(int a, int b, int c, int d)
 {
-    filledEllipseColor(screen, a, b, c, d, gfxcolor);
+    DxFillEllipse(screen, a, b, c, d, gfxcolor);
 }
 
 void FillScreen()
