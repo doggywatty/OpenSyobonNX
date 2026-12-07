@@ -212,7 +212,7 @@ void DrawFormatString(int a, int b, Uint32 color, const char *str, ...)
 #ifdef __SWITCH__
 
 // read the controller directly through libnx and mirror the buttons onto the keyboard keys the game already checks
-static void pollController()
+static void readSwitchPad()
 {
     if (!g_padInit)
 		return;
@@ -242,6 +242,11 @@ static void pollController()
 		keysHeld[SDLK_UP] = true;
     if (s.y > dead)
 		keysHeld[SDLK_DOWN] = true;
+}
+
+static void pollController()
+{
+    readSwitchPad();
 }
 #else
 
@@ -363,6 +368,32 @@ byte JoyJump()
 
 byte WaitKey()
 {
+	#ifdef __SWITCH__
+	if (!g_padInit)
+		return 0;
+	// wait for the previous button to be released first
+	do
+	{
+		readSwitchPad();
+		SDL_Delay(16);
+	} while (padGetButtons(&g_pad) != 0);
+	
+	// then wait for a fresh press
+	for (;;)
+	{
+		readSwitchPad();
+		if (padGetButtons(&g_pad) != 0)
+			break;
+		SDL_Delay(16);
+	}
+	while (padGetButtons(&g_pad) != 0)
+	{
+		readSwitchPad();
+		SDL_Delay(16);
+	}
+
+	return SDLK_z;
+	#else
     SDL_Event event;
     while (true)
 	{
@@ -392,6 +423,7 @@ byte WaitKey()
 		}
 		SDL_Delay(10);
     }
+#endif
 }
 
 void DrawGraphZ(int a, int b, SDL_Surface * mx)
