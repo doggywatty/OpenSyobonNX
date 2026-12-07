@@ -1238,6 +1238,7 @@ void Mainprogram()
 //if (CheckHitKey(KEY_INPUT_F1)==1){end();}
 	if (CheckHitKey(KEY_INPUT_F1) == 1) {
 	    mainZ = 100;
+	    Mix_HaltMusic();
 	}
 //if (CheckHitKey(KEY_INPUT_Q)==1){mkeytm=0;}
 	if (CheckHitKey(KEY_INPUT_O) == 1) {
