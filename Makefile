@@ -45,7 +45,7 @@ INCLUDES	:=	include
 ROMFS		:=	romfs
 APP_TITLE	:=	Open Syobon NX
 APP_AUTHOR	:=	maddie_dgm / Chiku
-APP_VERSION	:=	1.0.0
+APP_VERSION	:=	1.0.1
 
 #---------------------------------------------------------------------------------
 # options for code generation
